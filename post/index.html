@@ -1,24 +1,84 @@
-<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>CloudChat post</title>
-<style>:root{color-scheme:light dark}body{font-family:system-ui,sans-serif;max-width:560px;margin:auto;padding:16px}p{white-space:pre-wrap;overflow-wrap:anywhere}img,video,audio{width:100%;margin-top:8px;border-radius:12px}#app{display:block;text-align:center;background:#7C6AF7;color:#fff;padding:12px;border-radius:12px;text-decoration:none;margin-top:16px}small{opacity:.6}</style>
-<main id="post">Loading…</main><a id="app">Open in app</a>
+<style>
+:root{color-scheme:dark light;--accent:#7c6af7;--bg:#0f0f13;--surface:#18181f;--elev:#22222c;--line:rgba(255,255,255,.08);--text:#f0f0f5;--muted:rgba(255,255,255,.8)}
+@media (prefers-color-scheme:light){:root{--bg:#f5f5fa;--surface:#fff;--elev:#ebebf3;--line:rgba(0,0,0,.09);--text:#111118;--muted:#4a4a60}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--text)}
+#page{max-width:560px;margin:auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--surface)}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:9px;padding:calc(6px + env(safe-area-inset-top)) 10px 6px;background:var(--surface);border-bottom:1px solid var(--line)}
+button,a.btn{background:none;border:0;color:inherit;font:inherit;cursor:pointer;text-decoration:none}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ic{width:36px;height:36px;display:flex;align-items:center;justify-content:center;flex:none}
+#av{width:36px;height:36px;border-radius:50%;object-fit:cover;background:var(--elev);flex:none}
+.who{flex:1;min-width:0}.who b,.who small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.who b{font-size:16px}.who small{font-size:12px;color:var(--muted)}
+.media{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;background:var(--elev)}
+.media>*{flex:0 0 100%;width:100%;max-height:70vh;object-fit:contain;scroll-snap-align:center;align-self:center}
+.media>a{padding:20px;text-align:center;color:var(--accent)}
+.info{padding:12px 14px;border-bottom:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.65}
+.info h2{font-size:16px}.info a{color:#4da3ff}.info span{color:#4da3ff}
+.engage{display:flex;border-bottom:1px solid var(--line)}.engage a{flex:1;display:flex;justify-content:center;padding:10px;color:var(--muted)}.engage svg{width:19px;height:19px}
+.cmt{flex:1;display:flex;align-items:center;justify-content:center;padding:28px 16px}
+.cmt[hidden]{display:none}
+.card{width:100%;max-width:360px;padding:28px 22px 22px;text-align:center;background:var(--elev);border:1px solid var(--line);border-radius:22px}
+.lock{width:56px;height:56px;margin:0 auto 14px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(124,106,247,.16);color:var(--accent)}
+.lock svg{width:26px;height:26px}
+.card h3{font-size:18px;margin-bottom:8px}
+.card p{font-size:14px;line-height:1.55;color:var(--muted);margin-bottom:20px}
+.card a{display:block;padding:12px;border-radius:14px;background:var(--accent);color:#fff;font-weight:700;text-decoration:none}
+.card small{display:block;margin-top:12px;font-size:12px;color:var(--muted)}
+.bar{position:sticky;bottom:0;display:flex;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--line)}
+.bar a{flex:1;padding:11px 16px;border-radius:22px;background:var(--accent);color:#fff;text-align:center;font-weight:700}
+.state{padding:56px 20px;text-align:center;color:var(--muted)}
+</style>
+<div id="page">
+<header><img id="av" alt="" hidden><div class="who"><b id="name">Post</b><small id="handle"></small></div>
+<a class="btn ic open" aria-label="Turn on notifications in the app"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4"/></svg></a>
+<a class="btn ic open" aria-label="Post options in the app"><svg viewBox="0 0 24 24"><path d="M12 5h.01M12 12h.01M12 19h.01"/></svg></a></header>
+<main id="post"><p class="state">Loading post…</p></main>
+<nav class="engage" id="engage" hidden>
+<a class="open" aria-label="Like"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg></a>
+<a class="open" aria-label="Bookmark"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4Z"/></svg></a>
+<a class="open" aria-label="Repost"><svg viewBox="0 0 24 24"><path d="m17 2 4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3"/></svg></a>
+<a id="share" role="button" tabindex="0" class="btn" aria-label="Share"><svg viewBox="0 0 24 24"><path d="M14 9V4l8 8-8 8v-5c-6 0-9 2-12 5 0-7 4-11 12-11Z"/></svg></a>
+</nav>
+<section class="cmt" id="cmt" hidden><div class="card">
+<div class="lock"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
+<h3>Sign in to see the comments</h3>
+<p>Comments are only available to signed-in CloudChat members. Sign in to read them and join the conversation.</p>
+<a class="open">Sign in on CloudChat</a>
+<small>New here? You can create an account in the app.</small>
+</div></section>
+<div class="bar"><a class="open">Open in app</a></div>
+</div>
 <script>
 const API='https://osptkahqdpybqlglpaec.supabase.co',KEY='sb_publishable__8dHSe4aO6wGMl6ywOXYXw_uEtfgdlZ';
-const id=new URLSearchParams(location.search).get('id')||'',box=document.getElementById('post');
-const add=(tag,text)=>{const e=document.createElement(tag);if(text)e.textContent=text;box.appendChild(e);return e};
-document.getElementById('app').href='intent://'+location.host+'/post/?id='+encodeURIComponent(id)+'#Intent;scheme=https;package=com.mncloudchat.app;end';
+const id=new URLSearchParams(location.search).get('id')||'',$=i=>document.getElementById(i),box=$('post');
+const app='intent://'+location.host+'/post/?id='+encodeURIComponent(id)+'#Intent;scheme=https;package=com.mncloudchat.app;end';
+document.querySelectorAll('.open').forEach(a=>a.href=app);
+$('share').onclick=()=>navigator.share?navigator.share({url:location.href}).catch(()=>{}):navigator.clipboard.writeText(location.href).then(()=>alert('Link copied'));
+const el=(parent,tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;parent.appendChild(e);return e};
+const rich=(e,s)=>String(s).split(/(https?:\/\/\S+|[@#]\w[\w.]*)/).forEach((t,i)=>{
+  if(!(i%2))return e.append(t);
+  if(t[0]!=='h')return el(e,'span',t);
+  const a=el(e,'a',t);a.href=t;a.rel='noopener noreferrer'});
+const fail=m=>{box.textContent='';el(box,'p',m,'state')};
 fetch(API+'/rest/v1/rpc/public_post',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({post:id})})
 .then(r=>{if(!r.ok)throw 0;return r.json()}).then(([p])=>{
-  box.textContent='';
-  if(!p){add('p','This post isn’t public or no longer exists.');return}
-  add('h3',p.author);add('small',new Date(p.created_at).toLocaleString());
-  if(p.title)add('h2',p.title);
-  add('p',p.content);
+  if(!p)return fail('This post isn’t public or no longer exists.');
+  box.textContent='';$('engage').hidden=$('cmt').hidden=false;
+  $('name').textContent=p.author||'Post';
+  if(p.handle)$('handle').textContent='@'+p.handle.replace(/^@/,'');
+  if(/^https:\/\//.test(p.avatar||'')){$('av').src=p.avatar;$('av').hidden=false;$('av').onerror=()=>$('av').hidden=true}
+  const media=document.createElement('div');media.className='media';
   for(const m of p.media||[]){
     if(!String(m.url).startsWith(API+'/storage/v1/object/public/'))continue;
     const tag={image:'img',video:'video',audio:'audio'}[m.type];
-    if(tag){const e=add(tag);e.src=m.url;e.controls=true}
-    else{const a=add('a',m.name||'Attachment');a.href=m.url}
+    const e=el(media,tag||'a',tag?'':m.name||'Attachment');
+    if(tag){e.src=m.url;if(tag!=='img'){e.controls=true;e.playsInline=true}else e.alt=''}else e.href=m.url;
   }
-}).catch(()=>box.textContent='Couldn’t load this post.');
+  if(media.children.length)box.appendChild(media);
+  if(p.title||p.content){const info=el(box,'div','','info');if(p.title)rich(el(info,'h2'),p.title);if(p.content)rich(el(info,'div'),p.content)}
+}).catch(()=>fail('Couldn’t load this post. Check your connection and reload.'));
 </script>
+</html>
