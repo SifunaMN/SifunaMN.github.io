@@ -1,0 +1,24 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CloudChat post</title>
+<style>:root{color-scheme:light dark}body{font-family:system-ui,sans-serif;max-width:560px;margin:auto;padding:16px}p{white-space:pre-wrap;overflow-wrap:anywhere}img,video,audio{width:100%;margin-top:8px;border-radius:12px}#app{display:block;text-align:center;background:#7C6AF7;color:#fff;padding:12px;border-radius:12px;text-decoration:none;margin-top:16px}small{opacity:.6}</style>
+<main id="post">Loading…</main><a id="app">Open in app</a>
+<script>
+const API='https://osptkahqdpybqlglpaec.supabase.co',KEY='sb_publishable__8dHSe4aO6wGMl6ywOXYXw_uEtfgdlZ';
+const id=new URLSearchParams(location.search).get('id')||'',box=document.getElementById('post');
+const add=(tag,text)=>{const e=document.createElement(tag);if(text)e.textContent=text;box.appendChild(e);return e};
+document.getElementById('app').href='intent://'+location.host+'/post/?id='+encodeURIComponent(id)+'#Intent;scheme=https;package=com.mncloudchat.app;end';
+fetch(API+'/rest/v1/rpc/public_post',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({post:id})})
+.then(r=>{if(!r.ok)throw 0;return r.json()}).then(([p])=>{
+  box.textContent='';
+  if(!p){add('p','This post isn’t public or no longer exists.');return}
+  add('h3',p.author);add('small',new Date(p.created_at).toLocaleString());
+  if(p.title)add('h2',p.title);
+  add('p',p.content);
+  for(const m of p.media||[]){
+    if(!String(m.url).startsWith(API+'/storage/v1/object/public/'))continue;
+    const tag={image:'img',video:'video',audio:'audio'}[m.type];
+    if(tag){const e=add(tag);e.src=m.url;e.controls=true}
+    else{const a=add('a',m.name||'Attachment');a.href=m.url}
+  }
+}).catch(()=>box.textContent='Couldn’t load this post.');
+</script>
